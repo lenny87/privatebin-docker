@@ -78,6 +78,9 @@ RUN \
     && mv bin cfg lib tpl vendor /srv \
     && mkdir -p /srv/data \
     && sed -i "s#define('PATH', '');#define('PATH', '/srv/');#" index.php \
+    && awk '/<\/head>/ { print "    <link type=\"text/css\" rel=\"stylesheet\" href=\"css/markdown.css?<?php echo rawurlencode($VERSION); ?>\">" } { print }' \
+        /srv/tpl/bootstrap5.php > /srv/tpl/bootstrap5.php.new \
+    && mv /srv/tpl/bootstrap5.php.new /srv/tpl/bootstrap5.php \
 # Support running s6 under a non-root user
     && mkdir -p /etc/s6/services/nginx/supervise /etc/s6/services/php-fpm84/supervise \
     && mkfifo \
@@ -91,6 +94,7 @@ RUN \
     && apk del --no-cache gnupg git ${ALPINE_COMPOSER_PACKAGES}
 
 COPY etc/ /etc/
+COPY --chown=${UID}:${GID} css/markdown.css /var/www/css/markdown.css
 
 WORKDIR /var/www
 # user nobody, group www-data
